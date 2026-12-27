@@ -1,5 +1,5 @@
-# backend/config.py
-from pydantic import BaseSettings
+from pydantic_settings import BaseSettings
+
 
 class Settings(BaseSettings):
     mqtt_broker: str = "localhost"
@@ -9,5 +9,6 @@ class Settings(BaseSettings):
     ws_video_path: str = "/ws/video"
     ws_alerts_path: str = "/ws/alerts"
     ws_telemetry_path: str = "/ws/telemetry"
+
 
 settings = Settings()

@@ -1,37 +1,32 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./LiveVideo.css";
 import { FiArrowLeft } from "react-icons/fi";
 
+const WS_URL = process.env.REACT_APP_WS_URL || "ws://localhost:8000";
+
 function LiveVideo() {
   const navigate = useNavigate();
   const [frame, setFrame] = useState(null);
-  const wsRef = useRef(null);
+  const [alert, setAlert] = useState(null);
 
   useEffect(() => {
-    console.log("Connecting to WebSocket...");
-
-    wsRef.current = new WebSocket("ws://localhost:8000/ws/video");
-
-    wsRef.current.onopen = () => {
-      console.log("WebSocket Connected!");
-    };
-
-    wsRef.current.onmessage = (event) => {
-      // backend must send BASE64 image strings
+    const video = new WebSocket(`${WS_URL}/ws/video`);
+    video.onmessage = (event) => {
+      // backend sends BASE64 JPEG frames with the detection boxes drawn
       setFrame(`data:image/jpeg;base64,${event.data}`);
     };
 
-    wsRef.current.onerror = (err) => {
-      console.error("WebSocket error:", err);
-    };
+    const alerts = new WebSocket(`${WS_URL}/ws/alerts`);
+    alerts.onmessage = (event) => setAlert(JSON.parse(event.data));
 
-    wsRef.current.onclose = () => {
-      console.log("WebSocket Closed.");
+    return () => {
+      video.close();
+      alerts.close();
     };
-
-    return () => wsRef.current && wsRef.current.close();
   }, []);
+
+  const detections = alert ? alert.detections : [];
 
   return (
     <div className="live-container">
@@ -40,23 +35,30 @@ function LiveVideo() {
       </button>
 
       <h1 className="live-title">Live Drone Video Feed</h1>
-      <p className="live-sub">Real-time visual monitoring from deployed drone</p>
+      <p className="live-sub">Camera feed with YOLOv8 object detection</p>
 
       <div className="video-box">
         {frame ? (
           <img src={frame} className="video-feed" alt="Drone Live Feed" />
         ) : (
           <div className="video-placeholder">
-            <p>Live Stream Loading...</p>
+            <p>Waiting for camera frames...</p>
           </div>
         )}
       </div>
 
       <div className="status-panel">
-        <div className="status-card">Battery: 82%</div>
-        <div className="status-card">Signal: Strong</div>
-        <div className="status-card">Altitude: 11.4 m</div>
-        <div className="status-card">Speed: 3.1 m/s</div>
+        <div className="status-card">
+          Alert: {alert ? alert.type.replace("_", " ") : "-"}
+        </div>
+        <div className="status-card">Objects: {detections.length}</div>
+        <div className="status-card">
+          {detections.length
+            ? detections
+                .map((d) => `${d.label} ${Math.round(d.confidence * 100)}%`)
+                .join(", ")
+            : "Nothing detected"}
+        </div>
       </div>
     </div>
   );

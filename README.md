@@ -6,13 +6,13 @@ It acts as a control, monitoring and decision-support layer for drone-assisted c
 
 ## Features
 
-- Role-based access for **User** and **Operator**
-- Dashboard with drone telemetry: battery, GPS, altitude and speed
+- Separate **User** and **Operator** views (demo login, not real authentication)
+- Dashboard layout for drone telemetry: battery, GPS, altitude and speed (sample values)
 - Quick actions: Take Off, Land and Return Home
 - Cargo and goods assignment to drones
 - Mission control: launch, waypoint setup and abort
-- Live drone video feed page
-- AI-assisted alerts for navigation and safety
+- Live video feed with YOLOv8 detection boxes, using a webcam or video file as the drone camera
+- Live alerts when a person, boat, vehicle or other object is detected
 - Mission and alert history with date selection and CSV download
 
 ## Architecture
@@ -21,7 +21,7 @@ It acts as a control, monitoring and decision-support layer for drone-assisted c
 |---|---|
 | Frontend | React.js, React Router, Context API, CSS |
 | Backend | Python, FastAPI served with Uvicorn |
-| AI | Object detection (YOLO engine), inference and post-processing, hybrid distance estimation that combines bounding-box size with depth, and an alert engine |
+| AI | YOLOv8 nano (Ultralytics) pretrained on the COCO dataset, with an alert engine. `backend/ai/models/main.py` is a separate experiment with depth-based distance estimation |
 | Messaging | MQTT (Eclipse Mosquitto broker, `paho-mqtt`) and WebSocket telemetry |
 | Video | Video buffer, router and WebSocket broadcast |
 | Simulation | `simulation_drone` for generating drone data |
@@ -58,7 +58,16 @@ uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 
 API documentation: http://127.0.0.1:8000/docs
 
-**3. Start the frontend**
+**3. Send camera frames** (in a second terminal, with the same virtual environment)
+
+```bash
+python drone/send_frames.py                   # laptop webcam
+python drone/send_frames.py --source a.mp4    # or a video or picture
+```
+
+The model file `yolov8n.pt` is downloaded on the first backend start.
+
+**4. Start the frontend**
 
 ```bash
 cd frontend
@@ -66,7 +75,7 @@ npm install
 npm start
 ```
 
-Open http://localhost:3000
+Open http://localhost:3000, log in with `admin` / `1234` as **Operator**, then open **Live Video** or **AI Alerts**.
 
 ## Application scope
 
@@ -76,7 +85,11 @@ Open http://localhost:3000
 
 ## Project status
 
-This is a prototype built for educational purposes. Some pages currently use sample data for demonstration.
+This is a prototype built for educational purposes.
+
+- Object detection is real, but the model is general-purpose and has not been trained on harbour footage.
+- Dashboard telemetry, missions and history use sample data.
+- No physical drone is connected.
 
 ## License
 
