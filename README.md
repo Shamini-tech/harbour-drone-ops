@@ -1,19 +1,39 @@
-# DroneOps: Semi-Autonomous Drone Management Software for Harbour Operations
+# Harbour Drone Ops (DroneOps)
 
-A software system for managing semi-autonomous drone operations in harbour zones. Users assign cargo or goods to be transported by a drone, operators monitor missions, and image-based obstacle detection supports safe navigation.
+A prototype for managing drone operations in harbour zones. A React web app gives operator and user views, and a FastAPI backend runs YOLOv8 object detection on a live camera feed and raises alerts.
 
-It acts as a control, monitoring and decision-support layer for drone-assisted cargo and inspection activities in restricted and sensitive environments such as harbours.
+No physical drone is connected: a webcam or video file stands in for the drone camera.
+
+## Screenshots
+
+**Live video with YOLOv8 detection** (face blurred)
+
+![Live video feed with a detected person](docs/live-detection.jpg)
+
+**AI alerts**
+
+![AI alerts table](docs/ai-alerts.png)
+
+**Operator dashboard** (telemetry values are samples)
+
+![Operator dashboard](docs/dashboard.png)
 
 ## Features
 
-- Separate **User** and **Operator** views (demo login, not real authentication)
-- Dashboard layout for drone telemetry: battery, GPS, altitude and speed (sample values)
-- Quick actions: Take Off, Land and Return Home
-- Cargo and goods assignment to drones
-- Mission control: launch, waypoint setup and abort
-- Live video feed with YOLOv8 detection boxes, using a webcam or video file as the drone camera
+**Working**
+
+- Live video feed with YOLOv8 detection boxes
 - Live alerts when a person, boat, vehicle or other object is detected
-- Mission and alert history with date selection and CSV download
+- Operator approval or rejection of cargo requests (not saved after a page reload)
+- History view with date selection and CSV download (sample data)
+
+**Interface only, not connected yet**
+
+- Dashboard telemetry (battery, GPS, altitude, speed) shows sample values
+- Take Off, Land and Return Home buttons
+- Mission Control page and harbour map
+- Requests made in the User view do not reach the Operator view
+- Login is a demo, not real authentication
 
 ## Architecture
 
@@ -44,7 +64,7 @@ You need Python 3.11, Node.js and Docker Desktop.
 **1. Start the MQTT broker**
 
 ```bash
-docker run -it -p 1883:1883 eclipse-mosquitto
+docker run -it --rm -p 127.0.0.1:1883:1883 eclipse-mosquitto mosquitto -c /mosquitto-no-auth.conf
 ```
 
 **2. Start the backend**
@@ -71,7 +91,7 @@ The model file `yolov8n.pt` is downloaded on the first backend start.
 
 ```bash
 cd frontend
-npm install
+npm install --legacy-peer-deps
 npm start
 ```
 
@@ -83,13 +103,14 @@ Open http://localhost:3000, log in with `admin` / `1234` as **Operator**, then o
 - Inspection and monitoring in port areas
 - Academic and research-based drone software prototypes
 
-## Project status
+## Limitations
 
-This is a prototype built for educational purposes.
+- The detection model is general-purpose and has not been trained on harbour footage.
+- This is a prototype built for educational purposes.
 
-- Object detection is real, but the model is general-purpose and has not been trained on harbour footage.
-- Dashboard telemetry, missions and history use sample data.
-- No physical drone is connected.
+## Author
+
+**Shamini S** - [GitHub](https://github.com/Shamini-tech)
 
 ## License
 
