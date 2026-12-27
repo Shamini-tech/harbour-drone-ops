@@ -6,7 +6,7 @@ No physical drone is connected: a webcam or video file stands in for the drone c
 
 ## Screenshots
 
-**Live video with YOLOv8 detection** (face blurred)
+**Live video with YOLOv8 detection** 
 
 ![Live video feed with a detected person](docs/live-detection.jpg)
 
